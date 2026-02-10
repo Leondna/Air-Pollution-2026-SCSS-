@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Air Pollution Simulator - Secondary Chemistry</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Main container -->
+    <div id="app">
+        <!-- Control Panel -->
+        <div id="control-panel">
+            <div class="section-title" title="Adjust pollution sources to see their impact on air quality">
+                <span class="icon">🏭</span> Pollution Sources
+            </div>
+            
+            <!-- Sliders for pollution sources -->
+            <div class="slider-group">
+                <label for="vehicles" title="Motor vehicles emit CO, NOx, and UHC">
+                    <span class="label-icon">🚗</span> Vehicles
+                </label>
+                <input type="range" id="vehicles" min="0" max="100" value="0" aria-label="Vehicles pollution level">
+                <span class="value-display" id="vehicles-val">0</span>
+            </div>
+
+            <div class="slider-group">
+                <label for="volcanic" title="Volcanic eruptions release SO2">
+                    <span class="label-icon">🌋</span> Volcanic Eruptions
+                </label>
+                <input type="range" id="volcanic" min="0" max="100" value="0" aria-label="Volcanic eruptions level">
+                <span class="value-display" id="volcanic-val">0</span>
+            </div>
+
+            <div class="slider-group">
+                <label for="power" title="Power stations burn fossil fuels, releasing SO2">
+                    <span class="label-icon">⚡</span> Power Stations
+                </label>
+                <input type="range" id="power" min="0" max="100" value="0" aria-label="Power stations pollution level">
+                <span class="value-display" id="power-val">0</span>
+            </div>
+
+            <div class="slider-group">
+                <label for="factories" title="Industrial factories emit SO2">
+                    <span class="label-icon">🏭</span> Factories
+                </label>
+                <input type="range" id="factories" min="0" max="100" value="0" aria-label="Factories pollution level">
+                <span class="value-display" id="factories-val">0</span>
+            </div>
+
+            <div class="slider-group">
+                <label for="lightning" title="Lightning produces NOx naturally">
+                    <span class="label-icon">⚡</span> Lightning
+                </label>
+                <input type="range" id="lightning" min="0" max="100" value="0" aria-label="Lightning level">
+                <span class="value-display" id="lightning-val">0</span>
+            </div>
+
+            <div class="slider-group">
+                <label for="chemical" title="Chemical plants release unburnt hydrocarbons (UHC)">
+                    <span class="label-icon">🧪</span> Chemical Plants
+                </label>
+                <input type="range" id="chemical" min="0" max="100" value="0" aria-label="Chemical plants pollution level">
+                <span class="value-display" id="chemical-val">0</span>
+            </div>
+
+            <div class="slider-group">
+                <label for="farms" title="Farms produce methane (CH4) from livestock">
+                    <span class="label-icon">🌾</span> Farms
+                </label>
+                <input type="range" id="farms" min="0" max="100" value="0" aria-label="Farms pollution level">
+                <span class="value-display" id="farms-val">0</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="button-group">
+                <button id="reset-btn" title="Reset all sources to zero">🔁 Reset</button>
+                <button id="random-btn" title="Generate random pollution scenario">🎲 Random</button>
+            </div>
+
+            <!-- Show Working Toggle -->
+            <div class="toggle-group">
+                <label>
+                    <input type="checkbox" id="show-working" aria-label="Show calculation steps">
+                    <span>Show Working</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Visualization Panel -->
+        <div id="viz-panel">
+            <!-- Pollutant Levels Display -->
+            <div class="pollutant-display">
+                <div class="pollutant-card" id="co-card" title="Carbon Monoxide - reduces oxygen transport in blood">
+                    <div class="pollutant-name">CO</div>
+                    <div class="pollutant-value" id="co-value">0</div>
+                    <div class="pollutant-unit">units</div>
+                </div>
+                <div class="pollutant-card" id="so2-card" title="Sulfur Dioxide - causes acid rain and respiratory issues">
+                    <div class="pollutant-name">SO₂</div>
+                    <div class="pollutant-value" id="so2-value">0</div>
+                    <div class="pollutant-unit">units</div>
+                </div>
+                <div class="pollutant-card" id="nox-card" title="Nitrogen Oxides - contribute to smog and acid rain">
+                    <div class="pollutant-name">NOₓ</div>
+                    <div class="pollutant-value" id="nox-value">0</div>
+                    <div class="pollutant-unit">units</div>
+                </div>
+                <div class="pollutant-card" id="uhc-card" title="Unburnt Hydrocarbons - contribute to smog formation">
+                    <div class="pollutant-name">UHC</div>
+                    <div class="pollutant-value" id="uhc-value">0</div>
+                    <div class="pollutant-unit">units</div>
+                </div>
+                <div class="pollutant-card" id="ch4-card" title="Methane - potent greenhouse gas">
+                    <div class="pollutant-name">CH₄</div>
+                    <div class="pollutant-value" id="ch4-value">0</div>
+                    <div class="pollutant-unit">units</div>
+                </div>
+                <div class="pollutant-card" id="o3-card" title="Ozone - ground-level pollutant, respiratory irritant">
+                    <div class="pollutant-name">O₃</div>
+                    <div class="pollutant-value" id="o3-value">0.0</div>
+                    <div class="pollutant-unit">units</div>
+                </div>
+            </div>
+
+            <!-- Working Display -->
+            <div id="working-display" style="display: none;">
+                <div class="working-title">📐 Calculation Steps:</div>
+                <div id="working-content"></div>
+            </div>
+
+            <!-- Charts Container -->
+            <div class="charts-container">
+                <div class="chart-wrapper">
+                    <div class="chart-title">Pollutant Concentrations</div>
+                    <canvas id="bar-chart" width="600" height="250"></canvas>
+                </div>
+                <div class="chart-wrapper">
+                    <div class="chart-title">Ozone (O₃) History</div>
+                    <canvas id="line-chart" width="600" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Description Panel -->
+            <div id="description-panel">
+                <div class="desc-title">📊 Air Quality Status</div>
+                <div id="description-content">
+                    All pollution sources are at zero. Air quality is excellent.
+                </div>
+            </div>
+
+            <!-- Who is Most Affected -->
+            <div id="affected-panel">
+                <div class="affected-title">⚠️ Who is Most Affected?</div>
+                <div class="affected-content">
+                    <div class="affected-item">👶 <strong>Children:</strong> Developing lungs are more vulnerable</div>
+                    <div class="affected-item">👴 <strong>Elderly:</strong> Weakened immune systems</div>
+                    <div class="affected-item">🫁 <strong>Asthma/Heart Disease Patients:</strong> Existing conditions worsen</div>
+                    <div class="affected-item">👷 <strong>Outdoor Workers:</strong> Prolonged exposure to pollutants</div>
+                </div>
+            </div>
+
+            <!-- Analytics Log -->
+            <div id="log-panel">
+                <div class="log-header">
+                    <span class="log-title">📋 Action Log</span>
+                    <button id="clear-log-btn" title="Clear all log entries">🧹 Clear</button>
+                </div>
+                <div id="log-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
